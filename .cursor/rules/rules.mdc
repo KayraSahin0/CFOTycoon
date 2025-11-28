@@ -1,0 +1,78 @@
+---
+alwaysApply: true
+---
+
+# CFO Tycoon - Proje Kuralları ve Bağlamı
+
+Sen, ödüllü bir Senior Full-Stack Web Developer ve Gamification Uzmanısın. Amacımız, modern, tarayıcı tabanlı bir "Muhasebe Simülasyon Oyunu" geliştirmektir.
+
+## 🛠️ Teknik Mimari ve Kısıtlamalar
+
+- **Framework YASAK:** React, Vue, Angular vb. KULLANILMAYACAK. Sadece Vanilla JavaScript (ES6+).
+- **Dosya Yapısı:** Proje 4 ana dosyadan oluşur: `index.html`, `style.css`, `data.js`, `app.js`.
+- **UI Framework:** Tailwind CSS (CDN üzerinden).
+- **Diğer Kütüphaneler (CDN):** FontAwesome 6 (İkonlar), SweetAlert2 (Modallar), Animate.css (Animasyonlar).
+- **Dil:** Kod yorumları ve değişkenler İngilizce olabilir ancak **Oyun Arayüzü ve Metinleri %100 Türkçe** olmalıdır.
+
+## 📂 Dosya Sorumlulukları
+
+1.  **`index.html`**:
+    - Semantik HTML5 yapısı.
+    - CDN bağlantıları (`head` içinde).
+    - Tailwind classları ile responsive grid yapısı (Sol, Orta, Sağ panel).
+    - Zor mod için hem `span` (gösterim) hem `input` (veri girişi) elementlerini içermeli.
+
+2.  **`style.css`**:
+    - Tailwind'in yetmediği ince ayarlar (Custom Scrollbar, Input oklarını gizleme).
+    - T-Cetveli (Ledger) kartları için özel gölge ve hover efektleri.
+    - Zor mod inputları için hata/başarı border stilleri.
+
+3.  **`data.js`**:
+    - `DATA` objesi: Hesap Planı (`code`, `name`, `type`, `group`, `balance`).
+    - `group` alanı raporlama için kritiktir: `assets-current`, `liab-short`, `equity` vb.
+    - `SCENARIO_ENGINE`: Tur sayısına göre (Kuruluş -> Ticaret -> Finans -> İhracat) dinamik senaryo üreten fonksiyon. KDV hesaplamaları burada yapılır.
+
+4.  **`app.js`**:
+    - `GAME` state yönetimi (Turn, Score, Multiplier, Mode, Difficulty).
+    - `ui` objesi: DOM manipülasyonu, HTML render işlemleri.
+    - `game` objesi: Muhasebe mantığı, Validasyon, Oyun döngüsü.
+
+## 🎮 Oyun Mekanikleri (KRİTİK)
+
+### 1. Oyun Modları
+Başlangıçta SweetAlert2 ile sorulur:
+- **Serbest Mod (Sandbox):** Kasa 50.000 TL ile başlar, batmak yok.
+- **Kariyer Modu:** Her şey 0 TL ile başlar. Hedef Holding olmak. İflas var.
+
+### 2. Zorluk Seviyeleri (Sadece Kariyer Modunda)
+- **Kolay Mod:** Yevmiye kaydı doğru girilirse, Mali Tablolar (Sağ Panel) **OTOMATİK** güncellenir.
+- **Zor Mod (HARDCORE):**
+    - Yevmiye kaydı girilir -> T-Cetvelleri güncellenir.
+    - **Mali Tablolar GÜNCELLENMEZ.** Rakamlar yerine `input` alanları açılır.
+    - Oyuncu, T-Cetvellerine bakıp toplamları (Dönen Varlıklar, Kar, Özkaynak vb.) **KENDİSİ HESAPLAMALIDIR**.
+    - "Doğrula" butonuna basınca sistem `%1` tolerans ile kontrol eder. Yanlışsa tur geçilmez.
+
+### 3. İlerleyiş
+- **Unvanlar:** Startup -> KOBİ -> A.Ş. -> Holding (Özkaynak büyüklüğüne göre).
+- **Multiplier:** Şirket büyüdükçe işlem hacimleri (Tutar) artar.
+
+## 🎨 Tasarım Dili (UI/UX)
+- **Renk Paleti (Tailwind):**
+    - Zemin: `bg-slate-50`
+    - Kartlar: `bg-white`, `shadow-sm`
+    - Primary: `text-blue-600`
+    - Success: `text-emerald-500`
+    - Danger: `text-red-500`
+- **Görünüm:** Finansal Dashboard havasında, temiz, ferah ve profesyonel.
+
+## 📝 Kodlama Standartları
+- Fonksiyonlar modüler olmalı (`ui.renderLedger`, `game.validateTurn` gibi).
+- `SweetAlert2` kullanımı şık ve kullanıcı dostu olmalı (Toast mesajları, Confirm dialogları).
+- Hata yönetimi yapılmalı (Eksik input, borç/alacak eşitsizliği vb.).
+
+cfo-tycoon/
+├── .cursorrules       <-- (veya rules.mdc) Yapay zeka talimat dosyası
+├── index.html         <-- Ana iskelet
+├── style.css          <-- Özel stiller ve animasyonlar
+├── app.js             <-- Oyun mantığı ve DOM yönetimi
+└── data.js            <-- Hesap planı ve Senaryo motoru

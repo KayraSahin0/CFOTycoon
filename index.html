@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CFO Tycoon</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" integrity="sha512-cZ8+f9lY3x4oKyYtJZZzKzbwQ6vurIWBLL8GMDIS9ZhDJW60Agw7O5Q6n8cb3sI5Gucs5rtZ6bK3D8m8yXjq0g==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha512-SzlrxWriC3z8p2JXTy8XkHR+C3+fL5H0h+07m2J7p3p6cN33e7ADRw8HgNsxP3OZk9QX1a4r3hLk6+JY7P2w==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="style.css" />
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'system-ui'],
+              display: ['Space Grotesk', 'Inter'],
+            },
+          },
+        },
+      };
+    </script>
+  </head>
+  <body class="min-h-screen bg-slate-950 text-white">
+    <main class="max-w-7xl mx-auto py-10 px-6 space-y-8">
+      <header class="flex items-center justify-between flex-wrap gap-4">
+        <div class="flex items-center gap-4">
+          <img src="LogoPic/CFOTycoonLogo.png" alt="CFO Tycoon Logo" class="h-16 w-16 object-contain" />
+          <div>
+            <p class="text-sm uppercase tracking-wide text-slate-400">Muhasebe Simülasyon Oyunu</p>
+            <h1 class="text-4xl font-display font-semibold text-white">CFO Tycoon</h1>
+          </div>
+        </div>
+        <div class="flex gap-4 flex-wrap items-center">
+          <button id="howToPlayBtn" class="px-4 py-2 rounded-full bg-purple-500 text-white text-sm font-semibold hover:bg-purple-400 transition" title="Nasıl Oynanır?">
+            <i class="fa-solid fa-question-circle mr-1"></i> Nasıl Oynanır?
+          </button>
+          <span id="companyNameBadge" class="px-4 py-2 rounded-full bg-indigo-500 text-sm font-semibold text-white" style="display: none;"></span>
+          <span id="modeBadge" class="px-4 py-2 rounded-full bg-white/10 text-sm text-white"></span>
+          <span id="titleBadge" class="px-4 py-2 rounded-full bg-blue-600 text-sm font-semibold text-white"></span>
+          <span id="turnBadge" class="px-4 py-2 rounded-full bg-white/10 text-sm text-white"></span>
+          <span id="multiplierBadge" class="px-4 py-2 rounded-full bg-emerald-500 text-sm font-semibold text-white"></span>
+          <span id="scoreBadge" class="px-4 py-2 rounded-full bg-yellow-500 text-sm font-semibold text-slate-900">Puan: 0</span>
+        </div>
+      </header>
+
+      <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Sol Panel -->
+        <div class="glass p-6 space-y-6">
+          <div>
+            <p class="text-xs uppercase text-slate-400 mb-1">Senaryo</p>
+            <h2 id="scenarioTitle" class="text-xl font-semibold">-</h2>
+            <p id="scenarioDesc" class="text-sm text-slate-300 mt-2">-</p>
+          </div>
+          <ul id="hintList" class="space-y-2 text-sm hidden"></ul>
+
+          <div class="space-y-4">
+            <div>
+              <label class="text-xs uppercase text-slate-300 mb-1 block">Hesap</label>
+              <select id="accountSelect" class="w-full mt-1 text-slate-900"></select>
+            </div>
+            <div>
+              <label class="text-xs uppercase text-slate-300 mb-1 block">Borç / Alacak</label>
+              <select id="debitCreditSelect" class="w-full mt-1 text-slate-900">
+                <option value="none">Seçiniz...</option>
+                <option value="debit">Borç (Debit)</option>
+                <option value="credit">Alacak (Credit)</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-xs uppercase text-slate-300 mb-1 block">Tutar</label>
+              <input id="entryAmount" type="number" min="0" step="0.01" class="w-full mt-1 text-slate-900" placeholder="0" />
+            </div>
+            <div class="flex gap-3">
+              <button id="addEntryBtn" class="flex-1 bg-blue-600 text-white py-3 font-semibold shadow-lg hover:bg-blue-500 transition rounded-full">Fişe Ekle</button>
+              <button id="helpBtn" class="px-4 bg-yellow-500 text-slate-900 font-semibold hover:bg-yellow-400 transition rounded-full" title="Yardım (Puan kaybı)">
+                <i class="fa-solid fa-question-circle"></i>
+              </button>
+              <button id="clearJournalBtn" class="px-4 bg-white/10 text-white font-semibold hover:bg-white/20 transition rounded-full">Temizle</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="font-semibold">Fiş Önizleme</h3>
+              <button id="saveJournalBtn" class="text-sm text-emerald-400 hover:text-emerald-200">
+                Kaydet <i class="fa-solid fa-cloud-arrow-up ml-1"></i>
+              </button>
+            </div>
+            <div id="journalPreview" class="space-y-2"></div>
+          </div>
+        </div>
+
+        <!-- Orta Panel -->
+        <div class="glass p-6">
+          <h2 class="text-xl font-semibold mb-4">T-Cetvelleri</h2>
+          <div id="ledgerGrid" class="masonry"></div>
+        </div>
+
+        <!-- Sağ Panel -->
+        <div class="glass p-6 space-y-4">
+          <div>
+            <h2 class="text-xl font-semibold mb-1">Bilanço</h2>
+            <div id="assetsPanel" class="space-y-4"></div>
+            <div class="mt-4" id="liabilitiesPanel"></div>
+          </div>
+          <div>
+            <h2 class="text-xl font-semibold mb-1">Gelir Tablosu</h2>
+            <div id="incomePanel" class="space-y-3"></div>
+          </div>
+          <button id="verifyReportsBtn" class="w-full py-3 bg-emerald-500 text-slate-900 font-semibold rounded-2xl shadow-lg">
+            Raporları Doğrula
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
+
